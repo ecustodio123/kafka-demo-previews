@@ -12,7 +12,7 @@
     "test": "node --test tests/commerce/*.test.js"
   },
   "dependencies": {
-    "@ecustodio123/kafka-commerce": "0.3.0",
+    "@ecustodio123/kafka-commerce": "0.4.0",
     "@radix-ui/react-slot": "^1.3.3",
     "@supabase/supabase-js": "^2.117.3",
     "@tailwindcss/vite": "^4.3.3",
