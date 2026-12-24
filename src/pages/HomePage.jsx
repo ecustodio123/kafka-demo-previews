@@ -19,6 +19,7 @@ import {
 
 import { Badge, Button, Card, CardDescription, CardHeader, CardTitle } from '../components/ui/primitives'
 import { mockups } from '../data/mockups'
+import { AnalyticsConsent } from '../components/integrations/AnalyticsConsent'
 import { cn } from '../lib/utils'
 
 const publishedProjects = [
@@ -174,6 +175,7 @@ export function HomePage() {
       <CapabilitiesSection />
       <ProcessSection />
       <FinalCta lift={lift} />
+      <AnalyticsConsent />
     </main>
   )
 }
