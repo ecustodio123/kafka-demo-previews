@@ -27,6 +27,7 @@ function toAbsoluteUrl(url, siteUrl) {
 
 function withMeta(html, { title, description, image, url }) {
   const tags = [
+    '<meta name="robots" content="noindex" />',
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     '<meta property="og:type" content="website" />',
@@ -39,6 +40,7 @@ function withMeta(html, { title, description, image, url }) {
   ].filter(Boolean)
 
   return html
+    .replace(/\s*<link rel="canonical"[^>]*>/g, '')
     .replace(/\s*<title>[\s\S]*?<\/title>/, '')
     .replace(/\s*<meta\s+(?:name="(?:description|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/g, '')
     .replace(/\s*<\/head>/, `\n    ${tags.join('\n    ')}\n  </head>`)
@@ -56,6 +58,27 @@ export function previewMetaPlugin({ siteUrl } = {}) {
     async closeBundle() {
       const indexHtml = await fs.readFile(path.join(outDir, 'index.html'), 'utf8')
       await fs.mkdir(path.join(outDir, 'previews'), { recursive: true })
+
+      // Pages combina las reglas coincidentes. No usar /* ni /:slug para la portada y los recursos.
+      const headers = mockups.flatMap(({ slug }) => [
+        `/${slug}\n  X-Robots-Tag: noindex`,
+        `/${slug}/\n  X-Robots-Tag: noindex`,
+      ])
+      await fs.appendFile(path.join(outDir, '_headers'), `\n${headers.join('\n\n')}\n`)
+
+      // Las tiendas enlazadas desde el showroom comparten HTML, independientemente del ID.
+      const storeRoutes = ['kafka-store', 'tiendas-prueba', 'floreria-kafka/stores',
+        'accesorios-kafka/stores', 'beauty-kafka/stores', 'regalos-kafka/stores']
+      const storeHtml = withMeta(indexHtml, {
+        title: 'Kafka Store | Tiendas online',
+        description: 'Descubre Kafka Store, nuestra solución de tiendas online personalizadas. Explora productos, categorías, ofertas y una experiencia de compra moderna.',
+        image: new URL('/og-image.png', siteUrl || 'https://kafkatech.online').href,
+      })
+      for (const route of storeRoutes) {
+        const file = path.join(outDir, `${route}.html`)
+        await fs.mkdir(path.dirname(file), { recursive: true })
+        await fs.writeFile(file, storeHtml)
+      }
 
       await Promise.all(
         mockups.flatMap((mockup) => {

@@ -1,0 +1,21 @@
+# Cloudflare Pages. Vite añade las rutas directas de las demos en dist/_headers.
+/previews/*
+  X-Robots-Tag: noindex
+
+/kafka-store
+  X-Robots-Tag: noindex
+
+/kafka-store/*
+  X-Robots-Tag: noindex
+
+/tiendas-prueba
+  X-Robots-Tag: noindex
+
+/tiendas-prueba/
+  X-Robots-Tag: noindex
+
+/:slug/stores
+  X-Robots-Tag: noindex
+
+/:slug/stores/
+  X-Robots-Tag: noindex
