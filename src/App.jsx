@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 
 import { getMockupBySlug, getMockupMeta } from './data/mockups'
-import { ChatbaseWidget } from './components/integrations/ChatbaseWidget'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { isStorePath } from './lib/commerce/storefront.js'
 
@@ -45,12 +44,7 @@ function App() {
   else if (isStorePath(path)) page = <TiendasPruebaPage key={locationKey} />
   else if (mockup) page = <MockupPage mockup={mockup} />
 
-  return (
-    <>
-      <Suspense fallback={null}>{page}</Suspense>
-      <ChatbaseWidget />
-    </>
-  )
+  return <Suspense fallback={null}>{page}</Suspense>
 }
 
 export default App
