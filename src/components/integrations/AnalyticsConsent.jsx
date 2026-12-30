@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const preferenceKey = 'kafka:analytics:v1'
 const measurementId = 'G-5KY3M6MP3C'
@@ -18,7 +18,7 @@ function setAnalyticsConsent(choice) {
   if (location.origin !== origin) return
   if (location.pathname !== '/' || choice !== 'accepted') {
     window[disableKey] = true
-    if (choice === 'rejected' || window.gtag) {
+    if (choice === 'rejected' || (location.pathname === '/' && window.gtag)) {
       window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
       for (const name of ['_ga', `_ga_${measurementId.slice(2)}`]) {
         document.cookie = `${name}=; Max-Age=0; Path=/; Secure`
@@ -60,11 +60,23 @@ function setAnalyticsConsent(choice) {
   document.head.append(script)
 }
 
-export function AnalyticsConsent() {
+export function AnalyticsConsent({ home }) {
   const [choice, setChoice] = useState(readPreference)
   const [editing, setEditing] = useState(false)
+  const settings = useRef(null)
+  const notice = useRef(null)
 
   useEffect(() => {
+    if (editing) notice.current?.focus({ preventScroll: true })
+  }, [editing])
+
+  function closeSettings() {
+    setEditing(false)
+    settings.current?.focus({ preventScroll: true })
+  }
+
+  useEffect(() => {
+    if (!home) return
     // También sincroniza las pestañas abiertas y la vuelta desde la caché del navegador.
     function sync() {
       const saved = readPreference()
@@ -90,7 +102,7 @@ export function AnalyticsConsent() {
       window.removeEventListener('storage', onStorage)
       window.removeEventListener('pageshow', onRestore)
     }
-  }, [])
+  }, [home])
 
   function choose(value) {
     try {
@@ -99,34 +111,37 @@ export function AnalyticsConsent() {
       // Si el navegador bloquea el almacenamiento, la decisión solo dura esta visita.
     }
     setChoice(value)
-    setEditing(false)
+    if (editing) closeSettings()
     setAnalyticsConsent(value)
   }
 
-  const button = 'min-h-11 flex-1 rounded-full border border-neutral-300 bg-white px-3 py-2 font-semibold hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2'
-
+  const open = editing || (home && !choice)
   return (
-    <aside aria-label="Cookies de análisis" className="fixed bottom-4 left-4 z-50 max-w-[min(22rem,calc(100vw-7rem))] rounded-2xl border border-neutral-200 bg-white p-2 text-sm text-neutral-950 shadow-lg">
-      {choice && !editing ? (
-        <button type="button" className="rounded-full px-2 py-1 text-xs font-semibold" onClick={() => setEditing(true)}>
-          Configurar cookies
-        </button>
-      ) : (
-        <div className="p-2">
-          <p className="font-semibold">Cookies de análisis</p>
-          <p className="mt-1 leading-5 text-neutral-600">
-            Kafka Tech usa cookies opcionales de Google Analytics para medir las visitas a esta portada.
-            Puedes cambiar tu decisión en «Configurar cookies».{' '}
-            <a className="underline" href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noreferrer">Cómo usa Google los datos</a>
+    <>
+      <button type="button" ref={settings} aria-expanded={open} onClick={() => {
+        setChoice(readPreference())
+        setEditing(true)
+      }}>
+        Privacidad y configuración de cookies
+      </button>
+      {open && (
+        <aside className="kt-cookies" ref={notice} tabIndex={-1} aria-label="Cookies de análisis" onKeyDown={(event) => {
+          if (event.key === 'Escape' && editing) closeSettings()
+        }}>
+          <p>
+            Kafka Tech usa cookies opcionales de Google Analytics para medir las visitas a la portada.
+            Puedes cambiar tu decisión al pie de la página.{' '}
+            <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank" rel="noreferrer">Privacidad de Google</a>
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className={button} onClick={() => choose('rejected')}>
+          <div>
+            <button type="button" onClick={() => choose('rejected')}>
               {choice === 'accepted' ? 'Retirar consentimiento' : 'Rechazar'}
             </button>
-            <button type="button" className={button} onClick={() => choose('accepted')}>Aceptar</button>
+            <button type="button" onClick={() => choose('accepted')}>Aceptar</button>
           </div>
-        </div>
+          {editing && (!home || choice) && <button type="button" className="kt-close" onClick={closeSettings}>Cerrar sin cambios</button>}
+        </aside>
       )}
-    </aside>
+    </>
   )
 }

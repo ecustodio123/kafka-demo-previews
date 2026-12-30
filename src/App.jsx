@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 
+import { pages } from './data/institutional'
 import { getMockupBySlug, getMockupMeta } from './data/mockups'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { isStorePath } from './lib/commerce/storefront.js'
@@ -40,7 +41,7 @@ function App() {
   useDocumentMeta(mockup)
 
   let page = <NotFoundPage />
-  if (path === '/') page = <HomePage />
+  if (Object.hasOwn(pages, path)) page = <HomePage path={path} />
   else if (isStorePath(path)) page = <TiendasPruebaPage key={locationKey} />
   else if (mockup) page = <MockupPage mockup={mockup} />
 

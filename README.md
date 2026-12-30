@@ -12,7 +12,10 @@ npm run build
 
 ## Rutas
 
-- `/` muestra el showroom comercial con proyectos reales, mockups conceptuales y el nuevo servicio e-commerce.
+- `/` presenta Kafka Tech, seis proyectos seleccionados, el proceso y el contacto.
+- `/proyectos` reúne el portafolio real de `src/data/projects.js`.
+- `/soluciones-web` explica las opciones de desarrollo con ejemplos.
+- `/tiendas-virtuales` presenta los productos y enlaza las demostraciones por rubro en `#demos`.
 - `/kafka-store` y `/tiendas-prueba` muestran la tienda predeterminada (`VITE_STORE_ID`).
 - `/kafka-store/:slug` resuelve el nombre público mediante `stores.slug` y entrega su ID a Kafka Commerce.
 - `/kafka-store/:id` mantiene acceso por ID entero positivo.
@@ -24,6 +27,13 @@ npm run build
 - `/centro-de-conciliacion-kafka` muestra el mockup para centro de conciliación.
 - `/god-pack-store` muestra el mockup para tienda TCG.
 - Cualquier slug inexistente muestra una página 404 simple.
+
+## Información institucional pendiente
+
+- Confirmar WhatsApp y perfiles sociales propios antes de añadirlos. El contacto actual es `hola@kafkastudio.pe`.
+- Las fichas describen el contenido público. Validar el alcance de cada desarrollo antes de atribuir integraciones o resultados. No se atribuyen a Kafka los sistemas de CENARD ni se confirma la operatividad de reservas o pagos de Psico Kass.
+- Se usa la marca visible Classicool en la URL `clasiccool.pages.dev`. Confirmar la grafía preferida.
+- Para mostrar el panel del comerciante hace falta una captura autorizada sin datos privados.
 
 ## Kafka Commerce
 

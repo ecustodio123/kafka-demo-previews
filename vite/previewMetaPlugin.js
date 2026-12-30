@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import { contactEmail, pages, siteOrigin } from '../src/data/institutional.js'
 import { getMockupMeta, mockups } from '../src/data/mockups.js'
 
 // WhatsApp, Facebook y similares no ejecutan JavaScript: leen el HTML tal cual.
@@ -25,9 +26,32 @@ function toAbsoluteUrl(url, siteUrl) {
   return siteUrl ? new URL(url, siteUrl).href : null
 }
 
-function withMeta(html, { title, description, image, url }) {
+function institutionalHtml(html, route) {
+  const image = siteOrigin + '/brand/kafka-logo.png'
+  return withMeta(html, { ...pages[route], image, url: siteOrigin + route, route })
+}
+
+function withMeta(html, { title, description, image, url, route }) {
+  const organization = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Kafka Tech',
+    url: siteOrigin + '/',
+    logo: image,
+    description,
+    email: contactEmail,
+  }
   const tags = [
-    '<meta name="robots" content="noindex" />',
+    route ? `<link rel="canonical" href="${url}" />` : '<meta name="robots" content="noindex" />',
+    route && '<meta property="og:site_name" content="Kafka Tech" />',
+    route && '<meta property="og:image:width" content="597" />',
+    route && '<meta property="og:image:height" content="418" />',
+    route && '<meta property="og:image:alt" content="Kafka" />',
+    route && `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+    route && `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+    route && `<meta name="twitter:image" content="${image}" />`,
+    route && '<meta name="twitter:image:alt" content="Kafka" />',
+    route === '/' && `<script type="application/ld+json" data-organization>${JSON.stringify(organization).replaceAll('<', '\\u003c')}</script>`,
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     '<meta property="og:type" content="website" />',
@@ -36,10 +60,11 @@ function withMeta(html, { title, description, image, url }) {
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     url && `<meta property="og:url" content="${escapeHtml(url)}" />`,
     image && `<meta property="og:image" content="${escapeHtml(image)}" />`,
-    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
+    `<meta name="twitter:card" content="${image && !route ? 'summary_large_image' : 'summary'}" />`,
   ].filter(Boolean)
 
   return html
+    .replace(/\s*<script type="application\/ld\+json" data-organization>.*?<\/script>/, '')
     .replace(/\s*<link rel="canonical"[^>]*>/g, '')
     .replace(/\s*<title>[\s\S]*?<\/title>/, '')
     .replace(/\s*<meta\s+(?:name="(?:description|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/g, '')
@@ -51,13 +76,23 @@ export function previewMetaPlugin({ siteUrl } = {}) {
 
   return {
     name: 'kafka-preview-meta',
-    apply: 'build',
+    transformIndexHtml(html, ctx) {
+      const pathName = ctx.originalUrl?.split('?')[0].replace(/\/$/, '') || '/'
+      return institutionalHtml(html, Object.hasOwn(pages, pathName) ? pathName : '/')
+    },
     configResolved(config) {
-      outDir = path.resolve(config.root, config.build.outDir)
+      if (config.command === 'build') outDir = path.resolve(config.root, config.build.outDir)
     },
     async closeBundle() {
+      if (!outDir) return
       const indexHtml = await fs.readFile(path.join(outDir, 'index.html'), 'utf8')
       await fs.mkdir(path.join(outDir, 'previews'), { recursive: true })
+
+      for (const route of Object.keys(pages)) {
+        if (route !== '/') {
+          await fs.writeFile(path.join(outDir, route.slice(1) + '.html'), institutionalHtml(indexHtml, route))
+        }
+      }
 
       // Pages combina las reglas coincidentes. No usar /* ni /:slug para la portada y los recursos.
       const headers = mockups.flatMap(({ slug }) => [
