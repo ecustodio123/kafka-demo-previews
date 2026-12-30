@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Blocks, CreditCard, Mail,
-  Menu, MessageCircle, PanelsTopLeft, Plus, ShoppingBag, X,
+  Menu, MessageCircle, PanelsTopLeft, Pause, Play, Plus, ShoppingBag, X,
 } from 'lucide-react'
 
 import { AnalyticsConsent } from '../components/integrations/AnalyticsConsent'
@@ -85,6 +85,50 @@ function Hero() {
         <div className="kt-browser kt-business"><Screenshot eager id="suintec" alt="Web empresarial de SUINTEC Perú con equipos industriales" /></div>
         <div className="kt-browser kt-editorial"><Screenshot eager id="cafe" alt="Portada de Café Siniestro con su autor, Carlos Miguel" /></div>
         <div className="kt-phone"><Screenshot eager id="classicool-mobile" alt="Colección de ropa y accesorios de Classicool en celular" /></div>
+      </div>
+    </section>
+  )
+}
+
+const clientLogos = [
+  ['cenard.png', 'CENARD'],
+  ['classicool.webp', 'Classicool'],
+  ['suintec.png', 'SUINTEC Perú'],
+  ['surevia.jpeg', 'Surevia Group'],
+  ['infinitum.webp', 'INFINITUM Industrial'],
+  ['aaron.svg', 'Aarón Andía'],
+  ['sumaq.svg', 'Sumaq Natura'],
+  ['cueva.png', 'Veterinaria Cueva'],
+  ['ricardo.svg', 'Ricardo Guerrero Custodio'],
+  ['good-machines.webp', 'Good Machines Perú'],
+  ['cafe.jpeg', 'Café Siniestro'],
+]
+
+function ClientCarousel() {
+  const [paused, setPaused] = useState(false)
+  const action = paused ? 'Reanudar carrusel de clientes' : 'Pausar carrusel de clientes'
+  return (
+    <section className="kt-clients" aria-labelledby="client-heading">
+      <div className="kt-wrap">
+        <div className="kt-client-heading">
+          <h2 id="client-heading">Nuestros <em>clientes.</em></h2>
+          <button type="button" aria-label={action} title={action} onClick={() => setPaused(!paused)}>
+            {paused ? <Play size={17} /> : <Pause size={17} />}
+          </button>
+        </div>
+        <div className="kt-client-window">
+          <div className="kt-client-track" data-paused={paused}>
+            {[false, true].map(copy => (
+              <ul key={String(copy)} aria-hidden={copy}>
+                {clientLogos.map(([file, name]) => (
+                  <li key={file}>
+                    <span><img src={`/client-work/logos/${file}`} alt={copy ? '' : name} decoding="async" /></span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -339,7 +383,7 @@ export function HomePage({ path }) {
       <a className="kt-skip" href="#contenido">Saltar al contenido</a>
       <Navigation path={path} />
       <main id="contenido">
-        {home && <><Hero /><Projects /><Needs /><Shop /><Payments /><Process /><FAQ /><Contact /></>}
+        {home && <><Hero /><ClientCarousel /><Projects /><Needs /><Shop /><Payments /><Process /><FAQ /><Contact /></>}
         {path === '/proyectos' && <Projects all />}
         {path === '/soluciones-web' && <Solutions />}
         {path === '/tiendas-virtuales' && <Stores />}
