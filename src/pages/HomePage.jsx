@@ -19,7 +19,7 @@ const links = [
   ['Contacto', '/#contacto'],
 ]
 const email = 'mailto:' + contactEmail + '?subject=Quiero%20una%20web%20con%20Kafka'
-const storeDemo = '/kafka-store/12'
+const clothesDemo = '/accesorios-kafka/stores?id=12'
 const demoLink = '/tiendas-virtuales#demos'
 
 function Logo() {
@@ -188,7 +188,7 @@ function Needs() {
   </section>
 }
 
-function Shop({ full = false }) {
+function Shop() {
   return <section className="kt-section kt-wrap kt-shop" id="ecommerce">
     <div>
       <Label>Tiendas virtuales</Label>
@@ -199,12 +199,12 @@ function Shop({ full = false }) {
         <div><dt>Kafka Clothes</dt><dd>Para prendas y productos con variantes. Permite elegir combinaciones de talla y color según disponibilidad.</dd></div>
         <div><dt>Kafka Core</dt><dd>Panel del comerciante compartido por Commerce y Clothes. Gestionas el catálogo y la disponibilidad de productos según la configuración acordada.</dd></div>
       </dl>
-      {full ? <p>Marcar un producto como disponible o agotado es distinto de llevar un inventario por unidades. Si necesitas stock numérico, lo evaluamos en la propuesta.</p>
-        : <CTA href="/tiendas-virtuales">Conocer las tiendas virtuales</CTA>}
+      <CTA href="/tiendas-virtuales">Conocer las tiendas virtuales</CTA>
+      <a className="kt-link kt-examples" href="/tiendas-virtuales#commerce">Ver tiendas con Kafka Commerce <ArrowRight size={17} /></a>
     </div>
     <figure>
-      <img src="/brand/commerce-demo.webp" width="1280" height="850" loading={full ? 'eager' : 'lazy'} alt="Catálogo de demostración de Kafka Commerce con buscador, filtros y prendas de vestir" />
-      <figcaption>Vista del comprador <a className="kt-link" href={storeDemo}>Probar demo <ArrowUpRight size={17} /></a></figcaption>
+      <img src="/brand/commerce-demo.webp" width="1280" height="850" loading="lazy" alt="Catálogo de demostración de Kafka Clothes con buscador, filtros y prendas de vestir" />
+      <figcaption>Kafka Clothes <a className="kt-link" href={clothesDemo}>Probar demo <ArrowUpRight size={17} /></a></figcaption>
     </figure>
   </section>
 }
@@ -287,7 +287,7 @@ function Footer({ home }) {
         </nav>
         <div>
           <a id="mockups" href={demoLink}>Demostraciones por rubro</a>
-          <a href={storeDemo}>Demo de Kafka Commerce</a>
+          <a href={clothesDemo}>Demo de Kafka Clothes</a>
           <a href={email}>{contactEmail}</a>
         </div>
       </div>
@@ -357,15 +357,87 @@ function Demos() {
   </section>
 }
 
+const commerceStores = [
+  ['Feli Handmade', 'Tejidos a mano', 'https://feli-handmade.pages.dev/'],
+  ['Veterinaria Cueva', 'Mascotas', 'https://veterinariacueva.com/tienda'],
+  ['S.Q. Accesorios', 'Accesorios · Demo comercial', 'https://sq-accesorios.pages.dev/tienda/'],
+  ['Sumaq Natura', 'Bienestar', 'https://sumaq-natura.pages.dev/tienda'],
+  ['Librería Leo', 'Útiles escolares', 'https://libreria-leo.pages.dev/'],
+]
+
+function CommerceProjects() {
+  return <section id="commerce" className="kt-section kt-wrap kt-shop kt-commerce">
+    <div>
+      <Label>Kafka Commerce</Label>
+      <h2>Del catálogo <em>al pedido.</em></h2>
+      <p>Tus clientes pueden buscar por nombre, filtrar ofertas y guardar favoritos en su navegador sin crear una cuenta. Cada producto tiene un enlace que puedes compartir en redes o por mensaje.</p>
+      <p>Al terminar, el cliente revisa su carrito y envía por WhatsApp un resumen con los productos, las cantidades y el total estimado. Así pueden coordinar el pago y la entrega con el pedido a la vista.</p>
+      <h3>Proyectos con Kafka Commerce</h3>
+      <ul>
+        {commerceStores.map(([name, sector, url]) => (
+          <li key={url}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              <strong>{name}</strong><span>{sector}</span><ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <figure>
+      <img src="/brand/feli-handmade.webp" width="1200" height="800" loading="lazy" alt="Catálogo de Feli Handmade con tejidos, buscador, filtros y favoritos" />
+      <figcaption>Feli Handmade <a className="kt-link" href={commerceStores[0][2]} target="_blank" rel="noopener noreferrer">Visitar tienda <ArrowUpRight size={17} /></a></figcaption>
+    </figure>
+  </section>
+}
+
+function ClothesDemo() {
+  return <section id="clothes" className="kt-ink kt-section kt-clothes">
+    <div className="kt-wrap kt-shop">
+      <div>
+        <Label>Kafka Clothes · Demo de Kafka Tech</Label>
+        <h2>La prenda, el color <em>y la talla.</em></h2>
+        <p>Para tiendas de ropa, Kafka Clothes añade opciones de talla y color a la experiencia de Kafka Commerce.</p>
+        <dl>
+          <div><dt>Fotos por color</dt><dd>Al elegir un color, el cliente puede ver la foto que vinculaste a esa opción.</dd></div>
+          <div><dt>Tallas disponibles</dt><dd>Si el cárdigan lila se agotó en M, puedes desactivar solo esa combinación y seguir ofreciendo las demás.</dd></div>
+          <div><dt>Pedido detallado</dt><dd>El carrito distingue cada combinación para que sepas qué variante eligió el cliente.</dd></div>
+        </dl>
+        <CTA href={clothesDemo}>Probar demo de Kafka Clothes</CTA>
+      </div>
+      <figure>
+        <img src="/brand/clothes-detail.webp" width="1200" height="800" loading="lazy" alt="Ficha del cárdigan Lía en la demo de Kafka Clothes con galería, dos colores y cinco tallas" />
+      </figure>
+    </div>
+  </section>
+}
+
 function Stores() {
   return <>
     <div className="kt-wrap kt-page-title">
       <Label>Comercio digital</Label>
       <h1>Tiendas virtuales <em>autoadministrables.</em></h1>
-      <p className="kt-lead">Deja que tus clientes exploren el catálogo desde el celular y prepara nuevas opciones de compra a medida que tu negocio las necesite.</p>
-      <div className="kt-actions"><CTA href={storeDemo}>Probar demo de la tienda</CTA><a href="#demos" className="kt-link">Ver ejemplos por rubro <ArrowDown size={16} /></a></div>
+      <p className="kt-lead">Organiza tu catálogo y recibe pedidos con Kafka Commerce. Si vendes prendas, Kafka Clothes te permite mostrar las tallas y colores disponibles de cada modelo.</p>
+      <div className="kt-actions">
+        <CTA href="#commerce">Ver tiendas con Kafka Commerce</CTA>
+        <a href="#clothes" className="kt-link">Explorar Kafka Clothes <ArrowDown size={16} /></a>
+        <a href="#demos" className="kt-link">Ejemplos por rubro <ArrowDown size={16} /></a>
+      </div>
     </div>
-    <Shop full />
+    <CommerceProjects />
+    <ClothesDemo />
+    <section className="kt-wrap kt-section kt-intro kt-core">
+      <div>
+        <Label>Kafka Core Admin</Label>
+        <h2>Actualiza tu tienda <em>desde el panel.</em></h2>
+      </div>
+      <div>
+        <p>En ambas tiendas puedes organizar categorías, cargar fotos, cambiar precios y activar promociones. Marca cada producto como disponible o agotado. Con Clothes también puedes hacerlo por talla y color.</p>
+        <p>El panel muestra disponibilidad, sin llevar un conteo de unidades en inventario.</p>
+        <a className="kt-link" href="/guias/kafka-commerce-clothes.pdf" target="_blank" rel="noopener noreferrer">
+          Ver manual de usuario (PDF, 28 páginas) <ArrowUpRight size={17} />
+        </a>
+      </div>
+    </section>
     <Payments full />
     <Demos />
     <FAQ store />
@@ -384,7 +456,7 @@ export function HomePage({ path }) {
       <Navigation path={path} />
       <main id="contenido">
         {home && <><Hero /><ClientCarousel /><Projects /><Needs /><Shop /><Payments /><Process /><FAQ /><Contact /></>}
-        {path === '/proyectos' && <Projects all />}
+        {path === '/proyectos' && <><Projects all /><CommerceProjects /></>}
         {path === '/soluciones-web' && <Solutions />}
         {path === '/tiendas-virtuales' && <Stores />}
         {!home && <div className="kt-wrap kt-end"><h2>¿Hablamos de <em>tu proyecto?</em></h2><CTA /></div>}
